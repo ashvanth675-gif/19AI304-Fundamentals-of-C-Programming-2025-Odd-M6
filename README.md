@@ -33,7 +33,38 @@ To develop a C program using the static storage class in a function with a param
 ### Step 8:
   Stop
 # Program:
+#include <stdio.h>
+
+void addAndDisplay(int value) {
+    static int runningTotal = 0;
+    static int callCount = 0;
+
+    callCount++;
+    runningTotal += value;
+
+    printf("Call %d | Added: %d | Running Total: %d\n", callCount, value, runningTotal);
+}
+
+int main() {
+    int n, i, num;
+
+    printf("Enter how many numbers to process: ");
+    if (scanf("%d", &n) != 1 || n <= 0) {
+        return 1;
+    }
+
+    for (i = 0; i < n; i++) {
+        printf("Enter number %d: ", i + 1);
+        scanf("%d", &num);
+        addAndDisplay(num);
+    }
+
+    return 0;
+}
+
 # Output:
+<img width="513" height="248" alt="image" src="https://github.com/user-attachments/assets/9607fe41-d8aa-43cf-a4fd-94fb78856050" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -79,7 +110,70 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 11:
   Stop
 # Program:
+#include <stdio.h>
+
+int add(int a, int b) {
+    return a + b;
+}
+
+int subtract(int a, int b) {
+    return a - b;
+}
+
+int multiply(int a, int b) {
+    return a * b;
+}
+
+int divide(int a, int b) {
+    return a / b;
+}
+
+int main() {
+    int num1, num2, choice, result;
+    int (*operation)(int, int) = NULL;
+
+    printf("Enter two integers: ");
+    if (scanf("%d %d", &num1, &num2) != 2) {
+        return 1;
+    }
+
+    printf("\n1. Add\n2. Subtract\n3. Multiply\n4. Divide\n");
+    printf("Enter your choice (1-4): ");
+    if (scanf("%d", &choice) != 1) {
+        return 1;
+    }
+
+    switch (choice) {
+        case 1:
+            operation = add;
+            break;
+        case 2:
+            operation = subtract;
+            break;
+        case 3:
+            operation = multiply;
+            break;
+        case 4:
+            if (num2 == 0) {
+                printf("Error: Division by zero is not allowed.\n");
+                return 1;
+            }
+            operation = divide;
+            break;
+        default:
+            printf("Invalid choice.\n");
+            return 1;
+    }
+
+    result = operation(num1, num2);
+    printf("Result: %d\n", result);
+
+    return 0;
+}
+
 # Output:
+<img width="362" height="340" alt="image" src="https://github.com/user-attachments/assets/dfdce0e7-5364-4f55-9fe6-4ed9b283ff22" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -123,7 +217,53 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+#include <stdio.h>
+
+struct Employee {
+    int empNo;
+    char name[50];
+    float salary;
+};
+
+int main() {
+    int n, i;
+    float maxSalary = 0.0f;
+
+    printf("Enter number of employees: ");
+    if (scanf("%d", &n) != 1 || n <= 0) {
+        return 1;
+    }
+
+    struct Employee emp[n];
+
+    for (i = 0; i < n; i++) {
+        printf("\nEmployee %d\n", i + 1);
+        printf("Employee Number: ");
+        scanf("%d", &emp[i].empNo);
+        printf("Name: ");
+        scanf(" %49[^\n]", emp[i].name);
+        printf("Salary: ");
+        scanf("%f", &emp[i].salary);
+
+        if (i == 0 || emp[i].salary > maxSalary) {
+            maxSalary = emp[i].salary;
+        }
+    }
+
+    printf("\nEmployee(s) with the highest salary (%.2f):\n", maxSalary);
+    for (i = 0; i < n; i++) {
+        if (emp[i].salary == maxSalary) {
+            printf("Emp No: %d | Name: %s | Salary: %.2f\n",
+                   emp[i].empNo, emp[i].name, emp[i].salary);
+        }
+    }
+
+    return 0;
+}
+
 # Output:
+<img width="556" height="307" alt="image" src="https://github.com/user-attachments/assets/be540dd2-0bcc-4c42-9ede-93506a7d11bd" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -166,7 +306,83 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 9:
   Stop
 # Program:
+#include <stdio.h>
+
+struct Date {
+    int day;
+    int month;
+    int year;
+};
+
+struct PersonDates {
+    struct Date birth;
+    struct Date current;
+    struct Date age;
+};
+
+int isLeapYear(int year) {
+    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+}
+
+int getDaysInMonth(int month, int year) {
+    int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (month == 2 && isLeapYear(year)) {
+        return 29;
+    }
+    return days[month - 1];
+}
+
+void calculateAge(struct PersonDates *p) {
+    int d = p->current.day;
+    int m = p->current.month;
+    int y = p->current.year;
+
+    if (d < p->birth.day) {
+        m -= 1;
+        if (m == 0) {
+            m = 12;
+            y -= 1;
+        }
+        d += getDaysInMonth(m, y);
+    }
+
+    if (m < p->birth.month) {
+        y -= 1;
+        m += 12;
+    }
+
+    p->age.day = d - p->birth.day;
+    p->age.month = m - p->birth.month;
+    p->age.year = y - p->birth.year;
+}
+
+int main() {
+    struct PersonDates person;
+
+    printf("Enter birth date (DD MM YYYY): ");
+    scanf("%d %d %d", &person.birth.day, &person.birth.month, &person.birth.year);
+
+    printf("Enter current date (DD MM YYYY): ");
+    scanf("%d %d %d", &person.current.day, &person.current.month, &person.current.year);
+
+    if (person.current.year < person.birth.year ||
+       (person.current.year == person.birth.year && person.current.month < person.birth.month) ||
+       (person.current.year == person.birth.year && person.current.month == person.birth.month && person.current.day < person.birth.day)) {
+        printf("Error: Current date cannot be earlier than birth date.\n");
+        return 1;
+    }
+
+    calculateAge(&person);
+
+    printf("Present Age: %d years, %d months, and %d days\n",
+           person.age.year, person.age.month, person.age.day);
+
+    return 0;
+}
+
 # Output:
+<img width="540" height="127" alt="image" src="https://github.com/user-attachments/assets/07e45d82-3f4f-46e8-aed0-95b64f13cea4" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -202,7 +418,31 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+#include <stdio.h>
+
+union Data {
+    int num;
+    char ch;
+};
+
+int main() {
+    union Data item;
+    union Data *ptr = &item;
+
+    printf("Enter an integer value: ");
+    if (scanf("%d", &ptr->num) != 1) {
+        return 1;
+    }
+
+    printf("Integer format: %d\n", ptr->num);
+    printf("Character format: %c\n", ptr->ch);
+
+    return 0;
+}
+
 # Output:
+<img width="425" height="185" alt="image" src="https://github.com/user-attachments/assets/5bb1adf7-e39e-434b-aa68-1ad9561df109" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
